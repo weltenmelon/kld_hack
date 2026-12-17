@@ -1,2 +1,16 @@
-.*
+.venv/
+.vscode/
+.env
 !.gitignore
+*.pyc
+*.pyo
+*.pyd
+
+AGENTS.md
+__pycache__
+
+data/chroma
+data/app.db
+
+test.py
+about_case.txt

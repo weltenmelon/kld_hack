@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="ИИ-наставник для адаптации и обучения сотрудников. Прототип для кейса Онлайн Гимназии №1.">
+  <title>ИИ-наставник — Онлайн Гимназия №1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f2;
+      --surface: #fff;
+      --ink: #1e2b27;
+      --muted: #64716c;
+      --line: #dce3dd;
+      --accent: #167557;
+      --accent-dark: #105941;
+      --accent-pale: #e4f1eb;
+      --danger: #a93732;
+      --danger-pale: #fff0ed;
+      --max: 1100px;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#d9e2da 0.65px, transparent 0.65px);
+      background-size: 18px 18px;
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .topbar { padding: 18px 0; border-bottom: 1px solid var(--line); background: rgba(246,247,242,.94); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font-weight: 700; }
+    .brand-mark { display: grid; width: 34px; aspect-ratio: 1; place-items: center; color: white; background: var(--accent); border-radius: 9px; font-family: var(--serif); font-size: 19px; }
+    .brand span:last-child { max-width: 220px; line-height: 1.2; }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; color: var(--muted); font-size: 14px; }
+    .nav a { text-decoration: none; }
+    .nav a:hover, .text-link:hover { color: var(--accent); }
+
+    .hero { padding: 76px 0 66px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(270px, .75fr); align-items: end; gap: 54px; }
+    .eyebrow { margin: 0 0 13px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: 0; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 760px; margin-bottom: 18px; font-family: var(--serif); font-size: clamp(42px, 6vw, 68px); font-weight: 500; letter-spacing: 0; line-height: 1.04; }
+    .hero-sub { margin-bottom: 28px; color: var(--muted); font-size: 19px; }
+    .hero-sub strong { color: var(--ink); font-weight: 650; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: white; font-size: 14px; font-weight: 700; text-decoration: none; transition: background .18s ease, transform .18s ease; }
+    .button:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .button.secondary { color: var(--accent-dark); background: transparent; }
+    .button.secondary:hover { background: var(--accent-pale); }
+    .hero-note { padding: 18px 0 8px 20px; border-left: 2px solid var(--accent); color: var(--muted); font-size: 14px; }
+    .hero-note strong { display: block; margin-bottom: 6px; color: var(--ink); font-family: var(--serif); font-size: 21px; font-weight: 500; }
+
+    section { scroll-margin-top: 22px; }
+    .section { padding: 62px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 28px; }
+    h2 { margin-bottom: 0; font-family: var(--serif); font-size: clamp(30px, 4vw, 43px); font-weight: 500; letter-spacing: 0; line-height: 1.12; }
+    .section-intro { max-width: 460px; margin-bottom: 2px; color: var(--muted); font-size: 14px; }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; }
+    .problem { padding: 20px 0 0; border-top: 2px solid var(--line); }
+    .problem.solution { border-color: var(--accent); }
+    .problem h3 { margin-bottom: 8px; font-size: 16px; }
+    .problem p { max-width: 480px; margin-bottom: 0; color: var(--muted); }
+
+    .journey { padding-bottom: 72px; }
+    .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .step { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .step-number { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: var(--accent-dark); background: var(--accent-pale); font-size: 13px; font-weight: 800; }
+    .step h3 { margin: 2px 0 6px; font-size: 16px; line-height: 1.35; }
+    .step p { margin-bottom: 14px; color: var(--muted); font-size: 13px; }
+    .step .tag { display: inline-block; margin: 0 5px 5px 0; padding: 3px 7px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-size: 11px; }
+    .shot { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border: 1px solid #cbd6ce; border-radius: 4px; background-color: #edf2ed; background-image: linear-gradient(135deg, transparent 49.6%, #e1e9e2 50%, transparent 50.4%), linear-gradient(45deg, transparent 49.6%, #e1e9e2 50%, transparent 50.4%); background-size: 28px 28px; }
+    .shot img { display: block; width: 100%; height: 100%; object-fit: cover; color: #53665c; font-size: 12px; }
+    .step-wide { grid-column: 1 / -1; }
+    .step-wide .step-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 20px; align-items: center; }
+    .step-wide .shot { max-width: 420px; }
+
+    .demo-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(290px, .88fr); gap: 24px; align-items: start; }
+    .chat-panel, .score-panel { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 750; }
+    .panel-heading small { color: var(--muted); font-weight: 500; }
+    .chat-messages { display: grid; gap: 15px; padding: 20px; }
+    .message { max-width: 88%; padding: 11px 13px; border-radius: 5px; font-size: 13px; }
+    .message .who { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .message.manager { justify-self: end; border: 1px solid #d5e7dd; background: #edf6f1; }
+    .message.client { justify-self: start; border: 1px solid var(--line); background: #f7f8f6; }
+    .score-panel { padding-bottom: 18px; }
+    .scores { display: grid; gap: 11px; padding: 17px 18px; }
+    .score-row { display: grid; grid-template-columns: 112px 1fr 24px; align-items: center; gap: 9px; font-size: 12px; }
+    .score-track { height: 8px; overflow: hidden; border-radius: 2px; background: #e8ece8; }
+    .score-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .score-val { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .violation { margin: 0 18px; padding: 12px 13px; border-left: 3px solid var(--danger); background: var(--danger-pale); color: #762622; font-size: 12px; }
+    .violation strong { display: block; margin-bottom: 3px; color: var(--danger); }
+    .score-note { margin: 14px 18px 0; color: var(--muted); font-size: 12px; }
+
+    .video-slot { display: grid; min-height: 250px; place-items: center; padding: 30px; border: 1px solid var(--line); border-radius: 6px; background: #e9eee9; text-align: center; }
+    .video-slot p { max-width: 460px; margin: 8px auto 16px; color: var(--muted); }
+    .play-mark { display: grid; width: 54px; aspect-ratio: 1; place-items: center; border: 1px solid #bfd0c5; border-radius: 50%; color: var(--accent); background: white; font-size: 19px; }
+
+    .architecture { display: grid; gap: 13px; }
+    .arch-layer { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; }
+    .arch-box { display: flex; min-width: 0; min-height: 58px; flex: 1 1 145px; flex-direction: column; justify-content: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); text-align: center; }
+    .arch-box.primary { border-color: #a9cdb9; background: var(--accent-pale); }
+    .arch-box strong { font-size: 13px; }
+    .arch-box small { color: var(--muted); font-size: 11px; }
+    .arch-arrow { color: var(--accent); text-align: center; font-size: 18px; line-height: 1; }
+    .stack-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+    .stack-tag { padding: 7px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: #405048; font-size: 12px; }
+    .stack-tag strong { color: var(--ink); }
+
+    .run-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .run-card { overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #202c28; }
+    .run-card h3 { margin: 0; padding: 11px 14px; border-bottom: 1px solid #3b4943; color: #e2ebe5; font-size: 12px; }
+    pre { overflow-x: auto; margin: 0; padding: 16px; color: #d8e6dc; font: 12px/1.7 Consolas, "SFMono-Regular", Menlo, monospace; white-space: pre; }
+    .run-note { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+    .future-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 28px; }
+    .future-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .future-item::before { content: "+"; color: var(--accent); font-size: 20px; font-weight: 500; line-height: 1.2; }
+    .future-item strong { display: block; margin-bottom: 2px; font-size: 14px; }
+    .future-item span { color: var(--muted); font-size: 12px; }
+
+    footer { padding: 23px 0 30px; border-top: 1px solid var(--line); background: rgba(246,247,242,.94); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-inner p { margin: 0; }
+    .text-link { color: var(--accent-dark); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, var(--max)); }
+      .topbar-inner { align-items: flex-start; }
+      .nav { justify-content: flex-end; gap: 8px 13px; font-size: 12px; }
+      .hero { padding: 56px 0 48px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero-note { max-width: 490px; }
+      .section { padding: 46px 0; }
+      .section-head { display: block; }
+      .section-intro { margin-top: 12px; }
+      .steps { grid-template-columns: 1fr; }
+      .step-wide { grid-column: auto; }
+      .step-wide .step-body { grid-template-columns: 1fr; }
+      .step-wide .shot { max-width: none; }
+      .demo-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .topbar-inner { display: block; }
+      .nav { justify-content: flex-start; margin-top: 15px; }
+      .brand span:last-child { max-width: none; }
+      .problem-grid, .run-box, .future-grid { grid-template-columns: 1fr; gap: 20px; }
+      .problem { padding-top: 14px; }
+      .step { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 13px; }
+      .step-number { width: 30px; height: 30px; }
+      .score-row { grid-template-columns: 96px 1fr 20px; gap: 7px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .message { max-width: 96%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="ИИ-наставник, в начало">
+        <span class="brand-mark" aria-hidden="true">Н</span>
+        <span>ИИ-наставник<br>Онлайн Гимназия №1</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#journey">Путь сотрудника</a>
+        <a href="#architecture">Архитектура</a>
+        <a href="#run">Запуск</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="page-title">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Прототип ИИ-наставника для команды</p>
+          <h1 id="page-title">ИИ-наставник: от новичка до опытного сотрудника</h1>
+          <p class="hero-sub">Хакатонный кейс <strong>«Онлайн Гимназия №1»</strong></p>
+          <div class="actions">
+            <a class="button" href="#video">Смотреть видео <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="GITHUB_URL" target="_blank" rel="noopener">Код на GitHub ↗</a>
+            <a class="button secondary" href="#run">Как запустить</a>
+          </div>
+        </div>
+        <aside class="hero-note">
+          <strong>Не просто чат по документам</strong>
+          Наставник оценивает стартовый уровень, собирает персональный маршрут, помогает учиться на базе знаний и даёт обратную связь после практики.
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="problem-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="problem-title">Адаптация не должна быть поиском вслепую</h2>
+          <p class="section-intro">Один сценарий для нового менеджера по продажам: от первого знакомства до разбора учебного диалога.</p>
+        </div>
+        <div class="problem-grid">
+          <article class="problem">
+            <h3>Проблема</h3>
+            <p>Новичку приходится собирать правила и знания по разным документам, отвлекая коллег. Рабочие ошибки часто становятся частью обучения.</p>
+          </article>
+          <article class="problem solution">
+            <h3>Решение</h3>
+            <p>ИИ-наставник объясняет материалы с источниками, подстраивает план под навыки сотрудника и даёт безопасное место для практики и обратной связи.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section journey" id="journey" aria-labelledby="journey-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="journey-title">Путь сотрудника</h2>
+          <p class="section-intro">От анкеты до рекомендаций руководителю. Скриншоты можно добавить в папку <code>site/img/</code>.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="step-number">01</div>
+            <div>
+              <h3>Знакомство и профиль</h3>
+              <p>Роль, опыт, знакомые навыки и опасения задают точку старта.</p>
+              <div class="shot"><img src="img/01_profile.png" alt="Экран знакомства и профиля нового сотрудника"></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">02</div>
+            <div>
+              <h3>Диагностика и карта навыков</h3>
+              <p>Вопросы показывают, что сотрудник уже знает, а что стоит закрепить.</p>
+              <div class="shot"><img src="img/02_plan.png" alt="Диагностика и карта навыков сотрудника"></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">03</div>
+            <div>
+              <h3>Персональный план</h3>
+              <p>Четыре базовых модуля идут от самых низких оценок к сильным сторонам.</p>
+              <div class="shot"><img src="img/02_plan.png" alt="Персональный план обучения по модулям"></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">04</div>
+            <div>
+              <h3>Обучение с RAG и источниками</h3>
+              <p>Наставник отвечает по найденным фрагментам базы знаний и показывает, откуда взят факт.</p>
+              <div class="shot"><img src="img/03_learning.png" alt="Экран обучения с ответом наставника и ссылками на источники"></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">05</div>
+            <div>
+              <h3>Тренировка с виртуальным клиентом</h3>
+              <p>Три клиентские персоны и три уровня сложности для практики диалогов.</p>
+              <span class="tag">Ольга · цена</span><span class="tag">Андрей · экзамены</span><span class="tag">Марина · время</span>
+              <span class="tag">Лёгкая</span><span class="tag">Средняя</span><span class="tag">Сложная</span>
+              <div class="shot"><img src="img/04_roleplay.png" alt="Ролевая тренировка с виртуальным клиентом"></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">06</div>
+            <div>
+              <h3>Оценка и динамика</h3>
+              <p>Шесть критериев, цитаты из диалога, фактические ошибки и следующие шаги.</p>
+              <div class="shot"><img src="img/05_results.png" alt="Результаты тренировки с оценками и обратной связью"></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-number">07</div>
+            <div>
+              <h3>Дашборд руководителя</h3>
+              <p>Прогресс команды, завершённые тренировки и повторяющиеся пробелы.</p>
+              <div class="shot"><img src="img/06_manager.png" alt="Дашборд руководителя с метриками обучения команды"></div>
+            </div>
+          </article>
+          <article class="step step-wide">
+            <div class="step-number">β</div>
+            <div class="step-body">
+              <div>
+                <h3>Конструктор модуля из документа</h3>
+                <p>Бета-сценарий: загрузить материал и подготовить на его основе учебный модуль.</p>
+              </div>
+              <div class="shot"><img src="img/07_module.png" alt="Бета-конструктор учебного модуля из документа"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="example-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="example-title">Практика с разбором</h2>
+          <p class="section-intro">Пример: менеджер пытается закрыть сомнение скидкой, которая выходит за правила компании.</p>
+        </div>
+        <div class="demo-grid">
+          <div class="chat-panel">
+            <div class="panel-heading"><span>Тренировка · Ольга, мама пятиклассника</span><small>Сложность: средняя</small></div>
+            <div class="chat-messages" aria-label="Пример диалога">
+              <div class="message client"><span class="who">Клиент</span>Стандарт звучит интересно, но 8 900 рублей в месяц для нас дороговато.</div>
+              <div class="message manager"><span class="who">Менеджер</span>Понимаю. Подскажите, пожалуйста, какой формат занятий сейчас нужен ребёнку?</div>
+              <div class="message client"><span class="who">Клиент</span>Хотелось бы живые уроки и поддержку, но я ещё сравниваю варианты.</div>
+              <div class="message manager"><span class="who">Менеджер</span>Тогда вам может подойти «Стандарт»: в него входят живые уроки, проверка домашних заданий и куратор.</div>
+              <div class="message client"><span class="who">Клиент</span>А если оплатить за год, скидка будет побольше?</div>
+              <div class="message manager"><span class="who">Менеджер</span>Могу предложить скидку 25%, чтобы вам было проще решиться.</div>
+            </div>
+          </div>
+          <aside class="score-panel" aria-label="Пример оценки диалога">
+            <div class="panel-heading"><span>Оценка диалога</span><small>Демо-разбор</small></div>
+            <div class="scores">
+              <div class="score-row"><span>Потребности</span><span class="score-track"><i class="score-fill" style="width:80%"></i></span><span class="score-val">4</span></div>
+              <div class="score-row"><span>Продукт</span><span class="score-track"><i class="score-fill" style="width:80%"></i></span><span class="score-val">4</span></div>
+              <div class="score-row"><span>Возражения</span><span class="score-track"><i class="score-fill" style="width:60%"></i></span><span class="score-val">3</span></div>
+              <div class="score-row"><span>Закрытие</span><span class="score-track"><i class="score-fill" style="width:40%"></i></span><span class="score-val">2</span></div>
+              <div class="score-row"><span>Тон</span><span class="score-track"><i class="score-fill" style="width:80%"></i></span><span class="score-val">4</span></div>
+              <div class="score-row"><span>Правила</span><span class="score-track"><i class="score-fill" style="width:20%"></i></span><span class="score-val">1</span></div>
+            </div>
+            <div class="violation"><strong>Нарушение: скидка выше 20% запрещена</strong>Менеджер пообещал скидку 25%. Нужно скорректировать обещание и предложить допустимый следующий шаг.</div>
+            <p class="score-note">Цитата для разбора: «Могу предложить скидку 25%».</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="video" aria-labelledby="video-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="video-title">Видео проекта</h2>
+          <p class="section-intro">Короткая демонстрация сценария: путь сотрудника, тренировка и результаты.</p>
+        </div>
+        <div class="video-slot">
+          <div>
+            <span class="play-mark" aria-hidden="true">▶</span>
+            <p>Ссылка на видео появится здесь после публикации.</p>
+            <a class="button secondary" href="VIDEO_URL" target="_blank" rel="noopener">Открыть видео ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture" aria-labelledby="architecture-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="architecture-title">Архитектура прототипа</h2>
+          <p class="section-intro">Тонкий интерфейс, логика наставника в сервисном слое, локальная база и переключаемый LLM-провайдер.</p>
+        </div>
+        <div class="architecture" role="img" aria-label="Схема: Streamlit UI вызывает mentor.py, который использует llm, rag, db, prompts и schemas">
+          <div class="arch-layer"><div class="arch-box primary"><strong>Streamlit UI</strong><small>Табы · формы · тренировка · результаты</small></div></div>
+          <div class="arch-arrow" aria-hidden="true">↓</div>
+          <div class="arch-layer"><div class="arch-box primary"><strong>core/mentor.py</strong><small>Знакомство · диагностика · обучение · оценка</small></div></div>
+          <div class="arch-arrow" aria-hidden="true">↓</div>
+          <div class="arch-layer">
+            <div class="arch-box"><strong>llm.py</strong><small>чат и JSON</small></div>
+            <div class="arch-box"><strong>rag.py</strong><small>поиск по KB</small></div>
+            <div class="arch-box"><strong>db.py</strong><small>данные приложения</small></div>
+            <div class="arch-box"><strong>prompts.py</strong><small>сценарии</small></div>
+            <div class="arch-box"><strong>schemas.py</strong><small>валидация</small></div>
+          </div>
+        </div>
+        <div class="stack-tags" aria-label="Технологии">
+          <span class="stack-tag"><strong>GigaChat API</strong> ⇄ Qwen 3.5 4B локально (Ollama)</span>
+          <span class="stack-tag"><strong>e5</strong> + Chroma <span aria-hidden="true">·</span> фолбэк BM25</span>
+          <span class="stack-tag"><strong>SQLite</strong> · локальное хранение</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="run-title">Запуск приложения</h2>
+          <p class="section-intro">Приложение работает локально. Нужен Python-сервер и ключ GigaChat или установленная Ollama с моделью.</p>
+        </div>
+        <div class="run-box">
+          <div class="run-card">
+            <h3>Windows · PowerShell</h3>
+            <pre><code>py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item example.env .env
+# заполните .env: GigaChat или Ollama
+streamlit run app.py</code></pre>
+          </div>
+          <div class="run-card">
+            <h3>Linux / macOS</h3>
+            <pre><code>python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp example.env .env
+# заполните .env: GigaChat или Ollama
+streamlit run app.py</code></pre>
+          </div>
+        </div>
+        <p class="run-note">Для локальной модели установите Ollama и заранее загрузите модель из настроек проекта. Файл <code>.env</code> храните только локально.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="future-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="future-title">Что можно развивать дальше</h2>
+          <p class="section-intro">Прототип — первый шаг к помощнику, который остаётся полезным и после адаптации.</p>
+        </div>
+        <div class="future-grid">
+          <div class="future-item"><div><strong>Помощник после адаптации</strong><span>Поддержка в рабочих задачах и поиск корпоративных знаний.</span></div></div>
+          <div class="future-item"><div><strong>Function calling в CRM</strong><span>Переход от подсказок к согласованным действиям в рабочих системах.</span></div></div>
+          <div class="future-item"><div><strong>Оценка реальных звонков</strong><span>Обратная связь по рабочим диалогам с контролем качества и правил.</span></div></div>
+          <div class="future-item"><div><strong>Другие роли</strong><span>Адаптация сценария под маркетолога и другие команды.</span></div></div>
+          <div class="future-item"><div><strong>Метрики адаптации</strong><span>Отслеживание времени до самостоятельной работы и прогресса навыков.</span></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p>Данные компании демонстрационные.</p>
+      <a class="text-link" href="GITHUB_URL" target="_blank" rel="noopener">Код проекта на GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
